@@ -60,10 +60,10 @@ footer p{flex:1 1 320px;max-width:64ch}
 /* still version: reduced motion, no WebGL, no script */
 html:not(.live) body{background:#0e2b26}
 html:not(.live) .top{position:absolute}
-html:not(.live) section{background:linear-gradient(var(--w) 0 64%,var(--red) 64%);min-height:min(92vh,760px);padding:calc(var(--ban) + 60px) var(--gut) 34px;display:grid;align-content:space-between;gap:30px;color:var(--cream)}
+html:not(.live) section{background:var(--w);min-height:min(92vh,760px);padding:calc(var(--ban) + 60px) var(--gut) 0;display:grid;align-content:space-between;gap:30px;color:var(--cream)}
 html:not(.live) time{font-size:clamp(110px,27vw,400px);line-height:.9;color:var(--red)}
 html:not(.live) #heater time,html:not(.live) #wind time{color:var(--cream)}
+html:not(.live) .cap{background:var(--red);margin:0 calc(var(--gut)*-1);padding:34px var(--gut)}
 html:not(.live) .cap p{margin-top:10px;font-size:21px}
-html:not(.live) #wind{background:linear-gradient(var(--w) 0 calc(100% - 330px),var(--red) 0)}
-html:not(.live) .toy{order:3;min-height:260px;display:grid;gap:18px;align-content:center}
+html:not(.live) .toy{order:3;display:grid;gap:18px;align-content:center}
 html:not(.live) #run,html:not(.live) #hint{display:none}

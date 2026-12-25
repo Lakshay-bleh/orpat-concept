@@ -110,7 +110,7 @@ export function makeBody(main){
   /* fan rod */
   const rod=new T.Group();G.add(rod);const r1=new T.Mesh(new T.CylinderGeometry(.045,.045,1.4,16).rotateX(PI/2).translate(0,0,-.7),m.brass),r2=new T.Mesh(new T.CylinderGeometry(.24,.13,.2,32).rotateX(PI/2).translate(0,0,-.98),m.cream);r1.castShadow=r2.castShadow=true;rod.add(r1,r2)
   const mv=main?movement():null;if(mv)G.add(mv)
-  const cream=C('#fff0d2'),chrome=C('#e8e2d8'),teak=C('#4a2415'),red=C('#b8301b'),steelC=C('#c8ced2'),hot=C('#ff3a08'),dark=C('#2b1a14'),yes=C('#fff0d2')
+  const cream=C('#fff0d2'),chrome=C('#8d7d72'),teak=C('#4a2415'),red=C('#b8301b'),steelC=C('#c8ced2'),hot=C('#ff5210'),dark=C('#2b1a14'),yes=C('#fff0d2')
   let last=''
   G.toks=toks;G.eq=eq;G.mv=mv
   /* k: what it is becoming, w: how far, ang: clock angles, o: {hole,open,whirl,glow,sec} */
@@ -129,8 +129,8 @@ export function makeBody(main){
       faceM.color.lerpColors(cream,k=='heater'?chrome:cream,e);faceM.metalness=k=='heater'?e*.96:0;faceM.roughness=k=='heater'?lerp(.3,.46,e):.3
       hm[2].color.lerpColors(red,k[0]=='f'?teak:k=='mixer'?steelC:red,e);for(const i of[0,1]){hm[i].color.lerpColors(teak,k=='mixer'?steelC:k=='heater'?dark:k=='calc'?yes:teak,e)}for(const x of hm){x.metalness=k=='mixer'?e:0;x.roughness=lerp(.42,k=='mixer'?.2:.42,e)}if(k=='heater')hm[2].color.lerpColors(red,dark,e)
     }
-    faceM.emissive.copy(hot);faceM.emissiveIntensity=(k=='heater'?o.glow||0:0)*.16
-    hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),e)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*1.9})
+    faceM.emissive.copy(hot);faceM.emissiveIntensity=(k=='heater'?o.glow||0:0)*.05
+    hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),e)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*1.35})
     if(on||!o.open)pin.position.z=pin.position.z;if(!on)pin.position.z=.4+(o.open||0)*.62
     toks.forEach((t,i)=>{const a=PI/2-(i+1)*TAU/12;let x=Math.cos(a)*1.115,y=Math.sin(a)*1.115,z=.207,s=.4,ry=0,cs=0,lat=0
       if(on){const u=ease(seg(w,i*.02,.7+i*.025));if(k=='calc'){const r=i<9?Math.floor(i/3):3,c=i<9?i%3:[1,0,2][i-9];x=lerp(x,-.81+c*.54,u);y=lerp(y,i<9?-.76+r*.46:-1.22,u);z=lerp(z,.2,u)+Math.sin(u*PI)*.9-t.press*.05;s=lerp(.4,.27,u);ry=u*TAU;cs=ease(seg(u,.5,.9));lat=u>.5}

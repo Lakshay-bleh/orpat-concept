@@ -34,7 +34,7 @@ const win=document.createElement('canvas');{win.width=win.height=1024;const x=wi
  a(132,220,300);a(384,256,170);a(672,220,300)}
 const wt=new T.CanvasTexture(win);wt.colorSpace=T.SRGBColorSpace
 const sun=new T.SpotLight('#fff',5,0,.36,.25,0);sun.map=wt;sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sun.shadow.radius=2.2;sun.shadow.camera.near=6;sun.shadow.camera.far=50;scene.add(sun,sun.target)
-const sky=new T.HemisphereLight('#fff','#a5321f',1),glow=new T.PointLight('#ff5a1c',0,14,1.6);scene.add(sky,glow)
+const sky=new T.HemisphereLight('#fff','#a5321f',1),glow=new T.PointLight('#ff7426',0,14,1.6);scene.add(sky,glow)
 const twig=new T.Group();{const s=new T.Shape();s.moveTo(0,0);s.quadraticCurveTo(.34,.4,0,1.25);s.quadraticCurveTo(-.34,.4,0,0);const g=new T.ShapeGeometry(s,6),m=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}),im=new T.InstancedMesh(g,m,26),M=new T.Matrix4(),q=new T.Quaternion();for(let i=0;i<26;i++){const t=i/26;im.setMatrixAt(i,M.compose(new T.Vector3(2.9-t*3.6,2.9-t*t*2.1+Math.sin(i*2)*.12,0),q.setFromEuler(new T.Euler(0,(i%3-1)*.7,(i%2?-1.2:-2.6)+Math.sin(i*5)*.5)),new T.Vector3().setScalar(.62+.25*Math.sin(i*3))))}im.castShadow=true;im.frustumCulled=false;twig.add(im)}scene.add(twig)
 const L=[ // hour, az, el, colour, power, sky, ground, sky power, reflections, exposure
  [0,26,34,'#86a8ff',1.5,'#4a63ab','#2a1a2a',.62,.16],[4.5,40,20,'#86a8ff',1.1,'#4c5f9f','#2a1a26',.6,.16],[4.85,-62,8,'#ff8a5e',0,'#7f7fae','#4a2430',.7,.22],[5.6,-54,14,'#ffb9a0',6.4,'#c9bfe0','#8a4640',1.3,.42],[7,-44,23,'#ffd2a2',5.8,'#cfd2cf','#8a4030',1.25,.5],[10,-27,36,'#fff0d2',6.2,'#dff0ea','#8a4030',1.4,.6],[13,-12,46,'#fff8ea',6.6,'#e6f4ee','#8a4030',1.45,.62],[15.5,20,38,'#ffeec4',6.6,'#eef0da','#8a4030',1.4,.6],[17.6,44,20,'#ffb978',6.4,'#ead2c4','#8a3a2a',1.25,.5],[18.6,54,13,'#ff8f5c',5,'#c9a6c0','#6a2c2c',.95,.36],[19.4,62,7,'#ff5a3a',0,'#6a6ea8','#3a2030',.72,.22],[19.6,-34,30,'#86a8ff',0,'#5a70b4','#2a1a2a',.7,.2],[20,-32,31,'#86a8ff',1.2,'#4a63ab','#2a1a2a',.62,.18],[21,-26,34,'#86a8ff',1.3,'#4a63ab','#2a1a2a',.6,.16],[24,26,34,'#86a8ff',1.5,'#4a63ab','#2a1a2a',.62,.16]].map(a=>[a[0],a[1],a[2],col(a[3]),a[4],col(a[5]),col(a[6]),a[7],a[8]])
@@ -81,8 +81,8 @@ const K=[
  [.7, [0,-.45,0],7,1,12.8,7.2,0,0,       [0,-.45,0],5,2,4.5,9.6,0,.0],
  [1.32,[0,-.62,.4],17,9,12.6,7.3,0,0,     [0,-.4,.3],12,8,4.7,9.8,0,0],
  [1.8,[0,-.62,.4],27,12,12.8,7.4,0,0,     [0,-.4,.3],20,10,4.8,9.8,0,0],
- [2.28,[0,0,.4],-30,10,4.9,3.62,.23,-.015, [0,0,.4],-22,10,3.7,6.6,0,.13],
- [2.84,[0,0,.4],30,14,4.9,3.62,.23,-.015,  [0,0,.4],22,13,3.7,6.6,0,.13],
+ [2.28,[0,0,.4],-30,10,5,3.85,.23,-.015, [0,0,.4],-22,10,3.7,6.6,0,.13],
+ [2.84,[0,0,.4],30,14,5,3.85,.23,-.015,  [0,0,.4],22,13,3.7,6.6,0,.13],
  [3.32,[0,-.62,.4],-12,8,12.8,7.5,0,0,    [0,-.4,.3],-10,8,4.7,9.8,0,0],
  [3.8,[0,-.66,.4],-22,14,12.8,7.6,0,0,    [0,-.4,.3],-18,13,4.8,9.9,0,0],
  [4.32,[0,.42,.8],-9,-13,12.6,9.3,0,0,     [0,1.1,.6],-9,-12,4.9,11,0,0],
@@ -162,14 +162,14 @@ function step(dt){
  /* shelf and family */
  const onS=k&&k[0]!='f'?ease(seg(W,.0,.55)):0,narrow=portrait?4.3:5.2,wide=portrait?4.7:13.4
  shelf.visible=onS>.002||f7>.002;shelf.scale.set(f7>0?lerp(narrow*Math.max(onS,.3),wide,f7):narrow,1,Math.max(.01,f7>0?Math.max(f7*(portrait?.62:.8),onS):onS))
- let gx=0,gy=0,gz=1.6,gi=heat*34,st_=k=='kettle'?seg(W,.96,1):0;if(k=='heater')gy=SH+1.2
+ let gx=0,gy=0,gz=1.6,gi=heat*24,st_=k=='kettle'?seg(W,.96,1):0;if(k=='heater')gy=SH+1.2
  const H=mod(hr,24),near=(a,b)=>ease(seg(H,a-.6,a))*(1-ease(seg(H,b,b+.6)))
  FAM.forEach((m,i)=>{const t=ease(seg(f7,i*.09,.62+i*.09));m.visible=t>.001;if(!m.visible)return;const sz=m.k=='fan'?(portrait?.68:.86):(portrait?.41:.62),kd=KINDS[m.k]
   m.scale.setScalar(sz*lerp(.3,1,t));const x=m.x*(portrait?1.72:5.35)*(Math.abs(m.x)<1?portrait?1:1.36:1)
   if(m.k=='fan')m.position.set(0,TOP-1.16*sz+(1-t)*3,portrait?1.4:1.9);else m.position.set(x,SH+(m.k=='calc'?1.68:m.k=='heater'?1.24:0)*sz+(1-t)*4,portrait?.75:1.0)
   m.rotation.set(kd.tilt,0,0);const on=m.k=='kettle'?near(6.2,8):m.k=='fan'?near(11,17):m.k=='mixer'?near(12.4,14):m.k=='heater'?Math.max(near(19.6,24.6),near(-.6,4.6)):1
   m.v=lerp(m.v,m.k=='fan'||m.k=='mixer'?on*(m.k=='fan'?11:17):0,1-Math.exp(-dt*2.2));m.wh+=m.v*dt;m.on=on;const o=m.o||(m.o={});o.whirl=m.wh;o.glow=on;o.boil=clamp(m.v/17);m.pose(m.k,1,ZERO,ZERO,o)
-  if(m.k=='heater'&&f7>.3){gx=m.position.x;gy=m.position.y;gz=1.5;gi=Math.max(gi,on*13*f7)}if(m.k=='kettle'&&f7>.6){st_=on*f7}})
+  if(m.k=='heater'&&f7>.3){gx=m.position.x;gy=m.position.y;gz=1.5;gi=Math.max(gi,on*10*f7)}if(m.k=='kettle'&&f7>.6){st_=on*f7}})
  glow.position.set(gx,gy+.3,gz+1.5);glow.intensity=gi*(1+.04*Math.sin(idle*9)*Math.sin(idle*5.3))
  if(f7>.6){const m=FAM[0];steam(idle,m.position.x+.55*m.scale.x,SH+2.1*m.scale.x,m.position.z,st_,.5)}else steam(idle,P1.x+.95,SH+2.2,1.25,st_,1)
  /* painted digits */
