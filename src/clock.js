@@ -112,30 +112,30 @@ export function makeBody(main){
   const mv=main?movement():null;if(mv)G.add(mv)
   const cream=C('#fff0d2'),chrome=C('#8d7d72'),teak=C('#4a2415'),red=C('#b8301b'),steelC=C('#c8ced2'),hot=C('#ff5210'),dark=C('#2b1a14'),yes=C('#fff0d2')
   let last=''
-  G.toks=toks;G.eq=eq;G.mv=mv
+  G.toks=toks;G.hands=hands;G.eq=eq;G.mv=mv
   /* k: what it is becoming, w: how far, ang: clock angles, o: {hole,open,whirl,glow,sec} */
-  G.pose=(k,w,ang,ref,o)=>{const S=KINDS[k=='fanS'?'fan':k]||KINDS.calc,on=w>.0005,e=ease(w),L=k=='kettle'||k=='mixer'||k[0]=='f',hole=o.hole||0,key=k+w.toFixed(4)+hole.toFixed(4)
+  G.pose=(k,w,ang,ref,o)=>{const S=KINDS[k=='fanS'?'fan':k]||KINDS.calc,on=w>.0005,e=ease(w),L=k=='kettle'||k=='mixer'||k[0]=='f',hole=o.hole||0,turn=k=='calc'||k=='heater',sh=on?ease(turn?seg(w,.44,.6):seg(w,.24,.55)):0,ha=on?ease(turn?seg(w,.46,.62):seg(w,.34,.92)):0,key=k+w.toFixed(4)+hole.toFixed(4)
     if(key!=last){last=key;const ex=lerp(0,S.ex,e),ey=lerp(0,S.ey,e),rc=lerp(1.5,S.rc,e),dz=k=='kettle'||k=='mixer'?lerp(1,.62,e):1
       rim.build([[rc-.06,0],[rc-.01,.02],[rc,.08],[rc,.24],[rc-.02,.31],[rc-.06,.34],[rc-.1,.33],[rc-.135,.28],[rc-.14,.19]].map(p=>[p[0],p[1]*dz]),ex,ey)
       back.build([[rc-.05,0],[rc-.4,.0],[0,.0,0]],ex,ey)
       const rf=rc-.13;face.visible=!(L&&on);face.build([...Array(7)].map((_,i)=>{if(i==6)return[(rf+.0)*hole*.97,hole>.01?.1:.2,hole];const f=lerp(1,hole,i/5);return[rf*f,.2,f]}),ex,ey)
-      bloom.visible=L&&on;if(bloom.visible){const a=flat(1.37),b=BLOOM[k];bloom.build(a.map((p,i)=>[lerp(p[0],b[i][0],e),lerp(p[1],b[i][1],ease(seg(w,.12,1))),1,b[i][3]]),0,0,k=='kettle'?.34*e:0)}
-      hands.forEach((h,i)=>h.build(HAND[i],on?APP[k][i]:HAND[i],e))
-      const tw=1-seg(w,0,.25);ticks.visible=dome.visible=tw>0;ticks.scale.setScalar(on?.001+tw:1);dome.scale.set(1,1,.6+.4*tw);dome.visible=tw==1&&hole<.01;m.ticks.opacity=1
+      bloom.visible=L&&on;if(bloom.visible){const a=flat(1.37),b=BLOOM[k];bloom.build(a.map((p,i)=>[lerp(p[0],b[i][0],e),lerp(p[1],b[i][1],ease(seg(w,.27,1))),1,b[i][3]]),0,0,k=='kettle'?.34*e:0)}
+      hands.forEach((h,i)=>h.build(HAND[i],on?APP[k][i]:HAND[i],sh))
+      const tw=1-(turn?seg(w,.44,.54):seg(w,.05,.24));ticks.visible=dome.visible=tw>0;ticks.scale.setScalar(on?.001+tw*Math.min(1,(rc+Math.min(ex,ey)-.13)/1.37):1);dome.scale.set(1,1,.6+.4*tw);dome.visible=tw==1&&hole<.01;m.ticks.opacity=1
       jar.visible=k=='mixer'&&w>.35;jar.scale.set(1,1,Math.max(.01,ease(seg(w,.35,.95))))
       rod.visible=k[0]=='f'&&w>.3;rod.scale.z=Math.max(.01,seg(w,.3,.9))*(o.rod||1)
       grille.visible=k=='heater'&&w>.5;grille.scale.setScalar(Math.max(.01,ease(seg(w,.5,1))));lcd.visible=k=='calc'&&w>.45;lcd.scale.set(1,Math.max(.01,ease(seg(w,.45,.9))),1);eq.visible=k=='calc'&&w>.4;eq.position.set(.81,-.53,.2);eq.scale.set(1,ease(seg(w,.4,.95))+.001,1)
       pin.visible=!(k=='heater'||k=='calc')||w<.3;pin.position.z=L&&on?lerp(.4,k=='kettle'?2.57:k=='mixer'?1.42:.44,e):.4;pin.scale.setScalar(k[0]=='f'?lerp(1,1.6,e):1)
       faceM.color.lerpColors(cream,k=='heater'?chrome:cream,e);faceM.metalness=k=='heater'?e*.96:0;faceM.roughness=k=='heater'?lerp(.3,.46,e):.3
-      hm[2].color.lerpColors(red,k[0]=='f'?teak:k=='mixer'?steelC:red,e);for(const i of[0,1]){hm[i].color.lerpColors(teak,k=='mixer'?steelC:k=='heater'?dark:k=='calc'?yes:teak,e)}for(const x of hm){x.metalness=k=='mixer'?e:0;x.roughness=lerp(.42,k=='mixer'?.2:.42,e)}if(k=='heater')hm[2].color.lerpColors(red,dark,e)
+      hm[2].color.lerpColors(red,k[0]=='f'?teak:k=='mixer'?steelC:red,sh);for(const i of[0,1]){hm[i].color.lerpColors(teak,k=='mixer'?steelC:k=='heater'?dark:k=='calc'?yes:teak,sh)}for(const x of hm){x.metalness=k=='mixer'?sh:0;x.roughness=lerp(.42,k=='mixer'?.2:.42,sh)}if(k=='heater')hm[2].color.lerpColors(red,dark,sh)
     }
     faceM.emissive.copy(hot);faceM.emissiveIntensity=(k=='heater'?o.glow||0:0)*.05
-    hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),e)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*1.35})
+    G.sh=sh;hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),ha)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*1.35})
     if(on||!o.open)pin.position.z=pin.position.z;if(!on)pin.position.z=.4+(o.open||0)*.62
     toks.forEach((t,i)=>{const a=PI/2-(i+1)*TAU/12;let x=Math.cos(a)*1.115,y=Math.sin(a)*1.115,z=.207,s=.4,ry=0,cs=0,lat=0
-      if(on){const u=ease(seg(w,i*.02,.7+i*.025));if(k=='calc'){const r=i<9?Math.floor(i/3):3,c=i<9?i%3:[1,0,2][i-9];x=lerp(x,-.81+c*.54,u);y=lerp(y,i<9?-.76+r*.46:-1.22,u);z=lerp(z,.2,u)+Math.sin(u*PI)*.9-t.press*.05;s=lerp(.4,.27,u);ry=u*TAU;cs=ease(seg(u,.5,.9));lat=u>.5}
+      if(on){const u=ease(k=='calc'?seg(w,.44+i*.012,.8+i*.015):seg(w,.12+i*.01,.75+i*.02));if(k=='calc'){const r=i<9?Math.floor(i/3):3,c=i<9?i%3:[1,0,2][i-9];x=lerp(x,-.81+c*.54,u);y=lerp(y,i<9?-.76+r*.46:-1.22,u);z=lerp(z,.2,u)+Math.sin(u*PI)*.9-t.press*.05;s=lerp(.4,.27,u);ry=u*TAU;cs=ease(seg(u,.5,.9));lat=u>.5}
         else if(k=='mixer'){const f=(o.whirl||0)*.9+i*TAU/12,R=.36+.17*Math.sin(i*2.4);x=lerp(x,Math.cos(f)*R,u);y=lerp(y,Math.sin(f)*R,u);z=lerp(z,1.95+.45*Math.sin(i*1.9+(o.whirl||0)*.21),u)+Math.sin(u*PI)*1.6;s=lerp(.4,.27,u)}
-        else s*=1-seg(w,i*.015,.25+i*.02)}
+        else s*=1-(k=='heater'?seg(w,.44,.56):seg(w,.02+i*.004,.18+i*.005))}
       t.visible=s>.01;t.position.set(x,y,z);t.rotation.set(k=='mixer'&&on?w*PI/2:0,k=='mixer'&&on?w*(i+(o.whirl||0)*.3):ry,0);if(k=='mixer'&&on)t.rotation.set(w*PI/2,(i+(o.whirl||0)*.3)*w,0,'ZYX');t.cp.visible=cs>.01;t.cp.scale.set(cs||1,cs||1,Math.max(.01,cs));t.q.scale.setScalar(s);t.q.position.z=cs*.124;t.q.geometry=quads[lat?i+12:i]})
     if(jar.visible){const b=o.boil||0,rows=16;if(juice._b!==b){juice._b=b;const lv=1.5+.35*b;juice.build([...Array(rows)].map((_,i)=>{if(i<4){const z=lerp(1.12,lv,i/3);return[lerp(.49,.73,(z-1.1)/1.65),z]}const r=1-(i-4)/(rows-5);return[lerp(.49,.73,(lv-1.1)/1.65)*r,lv-b*.42*(1-r)**1.4+.0]}))}juice.rotation.z=(o.whirl||0)*.5;knob.rotation.y=b*2}
     eq.position.z=.2-(eq.press||0)*.05

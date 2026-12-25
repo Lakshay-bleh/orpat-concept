@@ -9,7 +9,7 @@ hit=lambda a,b,p=0:a[0]<b[2]-p and b[0]<a[2]-p and a[1]<b[3]-p and b[1]<a[3]-p
 bad=0
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome',headless=True,args=['--use-angle=gl-egl','--ignore-gpu-blocklist'],env={**os.environ,'__EGL_VENDOR_LIBRARY_FILENAMES':'/usr/share/glvnd/egl_vendor.d/10_nvidia.json'})
-    for W,H in [(1513,784),(1366,650),(1920,1080),(390,844),(844,390)]:
+    for W,H in [(1513,784),(1366,650),(1100,600),(1920,1080),(390,844),(844,390)]:
         m=min(W,H)<500;c=b.new_context(viewport={'width':W,'height':H},has_touch=m,is_mobile=m);g=c.new_page();er=[]
         g.on('console',lambda x:er.append(x.text[:300]) if x.type in('error','warning') and 'ReadPixels' not in x.text else None);g.on('pageerror',lambda e:er.append(str(e)[:300]))
         g.goto(U);g.wait_for_function('window.__d');g.wait_for_timeout(2000);out=[]
@@ -29,6 +29,17 @@ with sync_playwright() as p:
                     for o in O:
                         if o[0]!='digit' and hit(r,o[1:],6) or o[0]=='digit' and hit(r,o[1:],10):f.append(('text on '+o[0],t[0],[round(z) for z in r],[round(z) for z in o[1:]]))
             if f:out.append((v,f[:4]))
-        sw=g.evaluate('document.documentElement.scrollWidth');bad+=len(out)+len(er)+(sw>W);print(f'{W}x{H}','PASS' if not out else '',er[:2],'' if sw<=W else 'SIDE SCROLL');[print('  ',json.dumps(o)[:420]) for o in out];c.close()
+        # 45 stops down the whole page: numerals stay in frame, and a readable face agrees with them
+        n=rd=0
+        for i in range(45):
+            v=round(i/44*8.98,3);g.evaluate(f'__d.set({v})');D=g.evaluate('__d.digits()');F=g.evaluate('__d.face()');f=[]
+            for r in D:
+                if r[0]<0 or r[2]>W or r[1]<0 or r[3]>H:f.append(('digit out',[round(z) for z in r]))
+            if F['read']:
+                rd+=1
+                if F['hour']>4 or F['min']>8:f.append(('hands',F))
+            if f:out.append((v,f[:3]))
+            n+=1
+        print('  ',n,'stops,',rd,'with a readable face');sw=g.evaluate('document.documentElement.scrollWidth');bad+=len(out)+len(er)+(sw>W);print(f'{W}x{H}','PASS' if not out else '',er[:2],'' if sw<=W else 'SIDE SCROLL');[print('  ',json.dumps(o)[:420]) for o in out];c.close()
     b.close()
 print('ALL PASS' if not bad else f'{bad} problems');sys.exit(bool(bad))

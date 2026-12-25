@@ -81,8 +81,10 @@ const K=[
  [.7, [0,-.45,0],7,1,12.8,7.2,0,0,       [0,-.45,0],5,2,4.5,9.6,0,.0],
  [1.32,[0,-.62,.4],17,9,12.6,7.3,0,0,     [0,-.4,.3],12,8,4.7,9.8,0,0],
  [1.8,[0,-.62,.4],27,12,12.8,7.4,0,0,     [0,-.4,.3],20,10,4.8,9.8,0,0],
+ [2.02,[0,-.45,.2],8,9,13,7.4,0,0,      [0,-.35,.2],6,8,4.7,9.8,0,0],
  [2.28,[0,0,.4],-30,10,5,3.85,.23,-.015, [0,0,.4],-22,10,3.7,6.6,0,.13],
  [2.84,[0,0,.4],30,14,5,3.85,.23,-.015,  [0,0,.4],22,13,3.7,6.6,0,.13],
+ [3.1,[0,-.45,.2],8,9,13,7.4,0,0,      [0,-.35,.2],6,8,4.7,9.8,0,0],
  [3.32,[0,-.62,.4],-12,8,12.8,7.5,0,0,    [0,-.4,.3],-10,8,4.7,9.8,0,0],
  [3.8,[0,-.66,.4],-22,14,12.8,7.6,0,0,    [0,-.4,.3],-18,13,4.8,9.9,0,0],
  [4.32,[0,.42,.8],-9,-13,12.6,9.3,0,0,     [0,1.1,.6],-9,-12,4.9,11,0,0],
@@ -96,8 +98,8 @@ const K=[
  [8.4,[0,-.6,0],-6,3,12.6,7.4,0,0,        [0,-.6,0],-5,3,4.5,9.6,0,.0],
  [9,  [0,-.6,0],4,2,12.6,7.4,0,0,         [0,-.6,0],3,2,4.5,9.6,0,.0]]
 const cur={t:new T.Vector3()},mouse={x:0,y:0,sx:0,sy:0}
-function aim(v){let i=0;while(i<K.length-2&&v>=K[i+1][0])i++;const a=K[i],b=K[i+1],t=ease(seg(v,a[0],b[0])),o=portrait?8:1,A=n=>lerp(a[o+n],b[o+n],t),F=Math.tan(cam.fov*rad/2)
- cur.t.set(...[0,1,2].map(n=>lerp(a[o][n],b[o][n],t)));const top=portrait?.02:squat?.03+gearLit*.035:.02,az=(A(1)+mouse.sx*3)*rad,el=(A(2)-mouse.sy*2)*rad,D=Math.max(A(4)/(2*F),A(3)/(2*F*cam.aspect))*(squat?1.04+gearLit*.2:1)
+function aim(v,far=1){let i=0;while(i<K.length-2&&v>=K[i+1][0])i++;const a=K[i],b=K[i+1],t=ease(seg(v,a[0],b[0])),o=portrait?8:1,A=n=>lerp(a[o+n],b[o+n],t),F=Math.tan(cam.fov*rad/2)
+ cur.t.set(...[0,1,2].map(n=>lerp(a[o][n],b[o][n],t)));const top=portrait?.02:squat?.03+gearLit*.035:.02,az=(A(1)+mouse.sx*3)*rad,el=(A(2)-mouse.sy*2)*rad,D=Math.max(A(4)/(2*F),A(3)/(2*F*cam.aspect))*(squat?1.04+gearLit*.2:1)*far
  cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(D).add(cur.t);cam.position.y=Math.max(cam.position.y,-5.4);cam.lookAt(cur.t);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]-=A(5)*2;cam.projectionMatrix.elements[9]+=(top-A(6))*2;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()}
 
 let s=0,st=0,anchors=[]
@@ -149,14 +151,14 @@ function step(dt){
  const base=hourAt(s),hr=base+idle/3600+toy.wind;hourNow=hr
  gearLit=ease(seg(s,2.1,2.4))*(1-seg(s,2.8,3));light(hr,idle);aim(s)
  /* hands */
- angOf(hr,secOf(base)+0,angs);angOf(hourAt(b+.55),secOf(hourAt(b+.55)),refs)
+ angOf(hr,secOf(base)+0,angs);const edge=hourAt(b+(l<.55?.18:.9));angOf(edge,secOf(edge),refs)
  const full=W>.995;sv=lerp(sv,full&&k&&(k[0]=='f'||k=='mixer')?(k=='mixer'?17:11):0,1-Math.exp(-dt*(full?1.1:7)));if(W<.001)spin=0;spin+=sv*dt;if(full&&spin>TAU*60)spin-=TAU*60
  heat=lerp(heat,full&&k=='heater'?1:0,1-Math.exp(-dt*(full?1.4:9)))
  const op=ease(seg(s,2.1,2.32))*(1-ease(seg(s,2.82,2.98)));O.hole=.76*ease(seg(op,0,.7));O.open=ease(seg(op,.45,1));O.whirl=spin;O.glow=heat;O.sec=secOf(base);O.boil=clamp(sv/17);O.warm=warming;O.rod=k&&k[0]=='f'?(TOP-(portrait?2.75:2.5))/1.08:1
  const f7=ease(seg(s,6.92,7.22))*(1-ease(seg(s,7.88,8.12)))
  if(k)place(k,P1);const S=k?KINDS[k=='fanS'?'fan':k]:null,sc=k?(portrait&&k!='fanS'&&k!='mixer'?lerp(1,.9,W):1):1
- B.position.copy(P0);B.rotation.set(0,0,0);if(k){B.position.lerp(P1,W);B.position.z+=Math.sin(W*PI)*(S.spin?2.1:1.3);B.rotation.set(S.tilt*W,0,0);if(S.spin)B.rotation.y=S.spin*ease(seg(W,.18,.88))}else if(portrait&&f7){B.position.y=.55*f7;B.position.z=.02}
- B.scale.setScalar(portrait?sc*lerp(1,.86,f7):sc);B.pose(k||'calc',k?W:0,angs,refs,O)
+ B.position.copy(P0);B.rotation.set(0,0,0);if(k){B.position.lerp(P1,W);B.position.z+=Math.sin(W*PI)*(S.spin?2.1:1.3);B.rotation.set(S.tilt*W,0,0);if(S.spin)B.rotation.y=S.spin*ease(seg(W,.18,.88))}else if(portrait&&f7){B.position.y=.76*f7;B.position.z=.02}
+ B.scale.setScalar(portrait?sc*lerp(1,.79,f7):sc);B.pose(k||'calc',k?W:0,angs,refs,O)
  for(const q of[...B.toks,B.eq])if(q.press)q.press*=Math.exp(-dt*9)
  calcOn=k=='calc'&&W>.95
  /* shelf and family */
@@ -164,7 +166,7 @@ function step(dt){
  shelf.visible=onS>.002||f7>.002;shelf.scale.set(f7>0?lerp(narrow*Math.max(onS,.3),wide,f7):narrow,1,Math.max(.01,f7>0?Math.max(f7*(portrait?.62:.8),onS):onS))
  let gx=0,gy=0,gz=1.6,gi=heat*24,st_=k=='kettle'?seg(W,.96,1):0;if(k=='heater')gy=SH+1.2
  const H=mod(hr,24),near=(a,b)=>ease(seg(H,a-.6,a))*(1-ease(seg(H,b,b+.6)))
- FAM.forEach((m,i)=>{const t=ease(seg(f7,i*.09,.62+i*.09));m.visible=t>.001;if(!m.visible)return;const sz=m.k=='fan'?(portrait?.68:.86):(portrait?.41:.62),kd=KINDS[m.k]
+ FAM.forEach((m,i)=>{const t=ease(seg(f7,i*.09,.62+i*.09));m.visible=t>.001;if(!m.visible)return;const sz=m.k=='fan'?(portrait?.68:.86):(portrait?m.k=='calc'?.34:m.k=='mixer'?.36:.4:.62),kd=KINDS[m.k]
   m.scale.setScalar(sz*lerp(.3,1,t));const x=m.x*(portrait?1.72:5.35)*(Math.abs(m.x)<1?portrait?1:1.36:1)
   if(m.k=='fan')m.position.set(0,TOP-1.16*sz+(1-t)*3,portrait?1.4:1.9);else m.position.set(x,SH+(m.k=='calc'?1.68:m.k=='heater'?1.24:0)*sz+(1-t)*4,portrait?.75:1.0)
   m.rotation.set(kd.tilt,0,0);const on=m.k=='kettle'?near(6.2,8):m.k=='fan'?near(11,17):m.k=='mixer'?near(12.4,14):m.k=='heater'?Math.max(near(19.6,24.6),near(-.6,4.6)):1
@@ -175,16 +177,18 @@ function step(dt){
  /* painted digits */
  const txt=say(hr);if(txt!=lastSay){lastSay=txt;const[a,c]=txt.split(':'),d=[a[1]?+a[0]:-1,+(a[1]??a[0]),+c[0],+c[1]];digs.forEach((o,i)=>{o.off=d[i]<0;if(d[i]>=0)setDig(o,d[i])});if(T1)paper(hr)}
  const wF=k&&k[0]=='f'?W:0,wH=k=='heater'?W:0,wS=k&&k[0]!='f'?W:0
- const hide=ease(seg(s,2.0,2.2))*(1-ease(seg(s,2.86,3.0)));paint.opacity=dotM.opacity=1-hide;DIG.visible=hide<.99
- let H_,gap,y,cd;if(portrait){H_=digs[0].off?1.9:1.62;gap=.2;y=lerp(2.5,.2,wF);cd=1}else{H_=lerp(lerp(3.3,2.35,f7),2.6,wF);gap=lerp(lerp(lerp(1.72,1.5,wS),2.12,wH),.32,wF);y=lerp(lerp(.05,.98,f7),-.85,wF);cd=seg(wF,.6,1)}
+ const hide=ease(seg(s,2.0,2.1))*(1-ease(seg(s,3.0,3.1)));paint.opacity=dotM.opacity=1-hide;DIG.visible=hide<.99
+ let H_,gap,y,cd;if(portrait){H_=digs[0].off?1.9:1.62;gap=.2;y=lerp(2.5+.12*f7,.2,wF);cd=1}else{H_=lerp(lerp(3.3,2.35,f7),2.6,wF);gap=lerp(lerp(lerp(1.72,1.5,wS),2.12,wH),.32,wF);y=lerp(lerp(.05,.98,f7),-.85,wF);cd=seg(wF,.6,1)}
  if(portrait&&f7)H_*=lerp(1,.92,f7)
  const adv=.63*H_,cx=digs[0].off?-adv/2*(portrait?1:wF):0;digs.forEach((o,i)=>{o.visible=!o.off;o.scale.setScalar(H_);o.position.set((i<2?-1:1)*(gap+adv*(i==1||i==2?.5:1.5))+cx,y,0)})
  dots.forEach((o,i)=>{o.visible=cd>.01;o.scale.setScalar(H_*cd);o.position.set((i?.03*H_:0)+cx,y+(i?.17:-.13)*H_,0)})
+ /* step back whenever a number would leave the frame */
+ if(hide<1){DIG.updateMatrixWorld(true);let far=1;for(let n=0;n<3;n++){let q=0;for(const o of digs)if(o.visible)for(const a of EDGE){v3.set(a[0],a[1],0).applyMatrix4(o.matrixWorld).project(cam);q=Math.max(q,Math.abs(v3.x)/.965,v3.y/.94)}if(q<=1.0005&&n==0)break;far=Math.max(1,far*q);aim(s,lerp(far,1,hide))}}
  /* page text and the winding pad */
  for(const q of caps){const l=s-q.i;show(q,seg(l,q.a,q.a+.06)*(1-seg(l,q.b-.05,q.b)))}
  if(T1){v3.set(0,B.position.y,.3).project(cam);const cx=(v3.x*.5+.5)*w,cy=(.5-v3.y*.5)*h;v3.set(1.55*B.scale.x,B.position.y,.3).project(cam);const r=(v3.x*.5+.5)*w-cx;pad.style.cssText=`visibility:visible;width:${(r*2).toFixed(1)}px;height:${(r*2).toFixed(1)}px;transform:translate(${(cx-r).toFixed(1)}px,${(cy-r).toFixed(1)}px)`}else if(pad.style.visibility)pad.style.cssText=''
 }
-const ZERO=[0,0,0];let warming=true
+const ZERO=[0,0,0],EDGE=[[-.32,-.35],[.32,-.35],[-.32,.36],[.32,.36]];let warming=true
 size();s=st
 let lw=innerWidth;addEventListener('resize',()=>{if(coarse&&innerWidth==lw)return;lw=innerWidth;const v=st;size();if(!coarse)go(v)})
 addEventListener('scroll',read,{passive:true})
@@ -192,7 +196,7 @@ const hash={'#dawn':0,'#inside':2.5,'#wind':7.55};$$('.top a').forEach(a=>a.oncl
 gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('live');$$('.cap,#pad').forEach(q=>q.removeAttribute('style'));caps.forEach(q=>q.e={style:{}});$('#mine').onclick=()=>paper(localHour())})
 /* what the checks look at */
 const bx=(o,dig)=>{const r=[1e9,1e9,-1e9,-1e9],add=()=>{v3.project(cam);const x=(v3.x*.5+.5)*w,y=(.5-v3.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)};if(dig)for(const[a,b]of[[-.31,-.35],[.31,-.35],[-.31,.34],[.31,.34]])add(v3.set(a,b,0).applyMatrix4(o.matrixWorld));else o.traverseVisible(q=>{if(!q.isMesh||q.isInstancedMesh||q.parent.parent?.parent==o&&q.scale.x<.05)return;const P=q.geometry.attributes.position,n=Math.max(1,Math.floor(P.count/400));for(let i=0;i<P.count;i+=n)add(v3.fromBufferAttribute(P,i).applyMatrix4(q.matrixWorld))});return r}
-if(/[?&]dev/.test(location.search))window.__d={beats:()=>[.3,1.55,2.4,2.7,3.55,4.55,5.55,6.55,7.55,8.8],set(v,t){go(v);read();fz=1;s=st;spin=0;for(let i=0;i<150;i++){idle+=.02;step(.02)}},free(){fz=null},wind(v){toy.wind=v;for(let i=0;i<120;i++){idle+=.02;step(.02)}},get hour(){return mod(hourNow,24)},info:()=>({...gl.info.render,dpr}),digits:()=>DIG.visible?digs.filter(o=>o.visible).map(o=>bx(o,1)):[],body:()=>bx(B),fam:()=>FAM.filter(m=>m.visible).map(m=>[m.k,...bx(m)])}
+if(/[?&]dev/.test(location.search))window.__d={beats:()=>[.3,1.55,2.4,2.7,3.55,4.55,5.55,6.55,7.55,8.8],set(v,t){go(v);read();fz=1;s=st;spin=0;for(let i=0;i<150;i++){idle+=.02;step(.02)}},free(){fz=null},wind(v){toy.wind=v;for(let i=0;i<120;i++){idle+=.02;step(.02)}},get hour(){return mod(hourNow,24)},info:()=>({...gl.info.render,dpr}),digits:()=>DIG.visible&&paint.opacity>.03?digs.filter(o=>o.visible).map(o=>bx(o,1)):[],face(){const q=B.toks[2],n=new T.Vector3(0,0,1).transformDirection(B.matrixWorld),f=n.dot(v3.copy(cam.position).sub(B.position).normalize()),[H,M]=say(hourNow).split(':').map(Number),dial=q.visible&&q.scale.x*q.q.scale.x>.15&&Math.abs(Math.hypot(q.position.x,q.position.y)-1.115)<.12,d=(a,b)=>Math.abs(mod(a-b+180,360)-180),g=i=>90-B.hands[i].rotation.z/rad;return{shown:say(hourNow),read:f>.25&&(dial||B.sh<.35),hour:+d(g(0),H*30+M/2).toFixed(1),min:+d(g(1),M*6).toFixed(1)}},body:()=>bx(B),fam:()=>FAM.filter(m=>m.visible).map(m=>[m.k,...bx(m)])}
 window.__stat={n:0};window.__go=go
 /* warm every shader and part before the first frame so nothing hitches mid-scroll */
 for(const b of[B,...FAM])b.visible=true;step(.016);const vis=[];scene.traverse(o=>{vis.push([o,o.visible]);o.visible=true})
