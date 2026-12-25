@@ -32,6 +32,7 @@ footer p{flex:1 1 320px;max-width:64ch}
 .live .cap p{margin-top:.35em;max-width:32em}
 .live .cap a,.live .cap button{pointer-events:auto}
 .live .ink{color:var(--ink);max-width:min(38vw,620px);bottom:auto;top:50%;translate:0 -46%}
+.live .ink h2{font-size:clamp(34px,min(4.7vw,9vh),92px);white-space:nowrap}
 .live .toy{display:flex;justify-content:space-between;align-items:end;gap:14px 30px}
 .live blockquote{font-size:clamp(28px,min(3.9vw,7vh),76px);line-height:1.05}
 #pad{display:none}
@@ -42,7 +43,8 @@ footer p{flex:1 1 320px;max-width:64ch}
  :root{--ban:44px}
  body,button,footer{font-size:17px}.top nav{gap:6px;font-size:17px}
  h1,h2,time{font-size:clamp(38px,12vw,60px)}
- .live .ink{top:auto;translate:none;bottom:22px;max-width:none}
+ .live .ink{color:var(--cream);top:auto;translate:none;bottom:22px;max-width:none}
+ .live .ink h2{font-size:clamp(34px,11vw,54px)}
  .live .toy{flex-direction:column;align-items:start}
  button{padding:14px 17px 11px}.acts{gap:8px}
  .live blockquote{font-size:clamp(28px,8.4vw,44px)}

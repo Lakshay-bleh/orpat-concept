@@ -65,7 +65,7 @@ function gear(N,m,th,sp){const s=new T.Shape(),r=N*m/2,ro=r+m*.92,ri=r-m*1.15,p=
   return new T.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelSize:.0035,bevelThickness:.0035,bevelSegments:1,curveSegments:14}).translate(0,0,-th/2)}
 const F3=PI*.8,FI=-PI*.2,mesh=(a,na,nb,f)=>f+PI+PI/nb-(a-f)*na/nb
 export function movement(){
-  const G=new T.Group(),met=(c,r=.28)=>new T.MeshStandardMaterial({color:c,metalness:1,roughness:r}),brass=met('#d9a441'),steel=met('#c3cdd2',.22),cop=met('#d0703f'),red=new T.MeshStandardMaterial({color:'#b23421',roughness:.3,metalness:.15}),ruby=new T.MeshStandardMaterial({color:'#d5123c',roughness:.1,emissive:'#5a0010'})
+  const G=new T.Group(),met=(c,r=.28)=>new T.MeshStandardMaterial({color:c,metalness:1,roughness:r}),brass=met('#f0bb55'),steel=met('#dfe8ec',.22),cop=met('#ee8a55'),red=new T.MeshStandardMaterial({color:'#b23421',roughness:.3,metalness:.15}),ruby=new T.MeshStandardMaterial({color:'#d5123c',roughness:.1,emissive:'#5a0010'})
   const m1=1/68,m2=1/72,m3=1/48,m4=1/50,D=.5,mk=(geo,mat,x,y,layer)=>{const o=new T.Mesh(geo,mat);o.castShadow=o.receiveShadow=true;o.position.set(x,y,0);o.layer=layer;G.add(o);return o}
   const p3=[Math.cos(F3)*D,Math.sin(F3)*D],pi=[Math.cos(FI)*D,Math.sin(FI)*D]
   const w={s:mk(gear(8,m1,.07),steel,0,0,0),t:mk(gear(60,m1,.045,5),cop,...p3,0),tp:mk(gear(8,m2,.07),steel,...p3,1),c:mk(gear(64,m2,.045,6),brass,0,0,1),cp:mk(gear(12,m3,.07),steel,0,0,2),i:mk(gear(36,m3,.045,4),steel,...pi,2),ip:mk(gear(10,m4,.07),brass,...pi,3),h:mk(gear(40,m4,.05,5),red,0,0,3)}
@@ -84,12 +84,12 @@ function mats(){if(shared)return shared;atlas();const std=(c,r,m=0,x={})=>new T.
   const c=document.createElement('canvas');c.width=256;c.height=64;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,64);for(let i=0;i<70;i++){x.strokeStyle=`rgba(60,30,20,${.05+Math.random()*.2})`;x.lineWidth=.5+Math.random()*2;const y=Math.random()*64;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+6*Math.random(),170,y-8*Math.random(),256,y+3);x.stroke()}
   const tk=document.createElement('canvas');tk.width=tk.height=1024;x=tk.getContext('2d');x.translate(512,512);x.fillStyle='#3a1f14';for(let i=0;i<60;i++){x.save();x.rotate(i*TAU/60);const b=i%5==0;x.beginPath();if(b)x.arc(0,-458,9,0,TAU);else x.rect(-1.8,-466,3.6,16);x.fill();x.restore()}
   const tt=new T.CanvasTexture(tk);tt.anisotropy=8
-  return shared={brass:std('#c8973a',.24,1),teak:std('#4a2415',.45),dark:std('#16302a',.5),cream:std('#fff0d2',.3),steel:std('#d5dadd',.2,1),key:std('#fff0d2',.42),keyR:std('#c03a22',.38),ink:std('#3a1f14',.6,0,{alphaMap:null,map:glyph,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),ticks:std('#ffffff',.6,0,{map:tt,transparent:true,depthWrite:false}),
+  return shared={brass:std('#c8973a',.24,1),teak:std('#4a2415',.45),dark:std('#16302a',.5),back:std('#a5301c',.35,0,{side:T.DoubleSide}),cream:std('#fff0d2',.3),steel:std('#d5dadd',.2,1),key:std('#fff0d2',.42),keyR:std('#c03a22',.38),ink:std('#3a1f14',.6,0,{alphaMap:null,map:glyph,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),ticks:std('#ffffff',.6,0,{map:tt,transparent:true,depthWrite:false}),
    glass:std('#eafff6',.06,0,{transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,envMapIntensity:3}),dome:std('#ffffff',.04,0,{transparent:true,opacity:.07,depthWrite:false,envMapIntensity:3}),lid:std('#16302a',.35)}}
 
 export function makeBody(main){
   const m=mats(),G=new T.Group(),faceM=m.cream.clone(),hm=[m.teak.clone(),m.teak.clone(),new T.MeshStandardMaterial({color:'#b8301b',roughness:.4})]
-  const rim=sweep(9,m.brass),face=sweep(7,faceM),back=sweep(3,m.dark),bloom=sweep(NB,m.cream);G.add(rim,face,back,bloom)
+  const rim=sweep(9,m.brass),face=sweep(7,faceM),back=sweep(3,m.back),bloom=sweep(NB,m.cream);G.add(rim,face,back,bloom)
   const ticks=new T.Mesh(new T.CircleGeometry(1.5,64),m.ticks);ticks.position.z=.204;ticks.receiveShadow=true;G.add(ticks)
   const dome=new T.Mesh(new T.SphereGeometry(3.2,48,12,0,TAU,0,.44).rotateX(PI/2).translate(0,0,-2.72),m.dome);G.add(dome)
   const hands=[0,1,2].map(i=>{const h=loft(hm[i]);G.add(h);return h})
@@ -101,7 +101,7 @@ export function makeBody(main){
   const lid=sweep(9,m.lid);lid.build([[.85,2.7],[.87,2.74],[.86,2.86],[.78,2.92],[.4,2.95],[.36,2.98],[.35,3.14],[.3,3.18],[0,3.18]]);jar.add(lid)
   const jh=loft(m.lid),jp=smp(u=>{const p=arc([.74,2.55],[1.45,2.75],[1.35,1.35],[.62,1.45],u);return[p[0],0,p[1],.1*cap(u),.06*cap(u)]});jh.build(jp,jp,0);jar.add(jh);const col=new T.Mesh(new T.CylinderGeometry(.58,.62,.12,40).rotateX(PI/2).translate(0,0,1.1),m.brass);col.castShadow=true;jar.add(col)
   const juiceM=new T.MeshStandardMaterial({color:'#ffffff',roughness:.35,vertexColors:true}),juice=sweep(16,juiceM);{const n=juice.geometry.attributes.position.count,c=new Float32Array(n*3),k=C();for(let i=0;i<n;i++){const j=i%M/M*TAU,r=Math.floor(i/M);const v=Math.sin(j*3+r*.75)*.5+Math.sin(j*7-r*1.1)*.3;k.set('#5f9427').offsetHSL(v*.025,0,v*.075);c.set([k.r,k.g,k.b],i*3)}juice.geometry.setAttribute('color',new T.BufferAttribute(c,3))}jar.add(juice)
-  const knob=new T.Mesh(new T.CylinderGeometry(.17,.2,.12,28),m.brass);knob.position.set(0,-.88,.6);knob.rotation.x=.35;knob.castShadow=true;jar.add(knob)
+  const knob=new T.Mesh(new T.CylinderGeometry(.17,.2,.12,28),m.brass);knob.position.set(0,-.88,.75);knob.rotation.x=-.53;knob.castShadow=true;jar.add(knob)
   /* heater front and feet */
   const grille=new T.Group();G.add(grille);{const bar=new T.CylinderGeometry(.013,.013,1.98,8),im=new T.InstancedMesh(bar,m.steel,25),M4=new T.Matrix4();for(let i=0;i<25;i++)im.setMatrixAt(i,M4.makeTranslation(-1.74+i*.145,0,.6));im.castShadow=true;grille.add(im);for(const y of[-.66,.66]){const h=new T.Mesh(new T.CylinderGeometry(.016,.016,3.6,8).rotateZ(PI/2),m.steel);h.position.set(0,y,.6);grille.add(h)}for(const x of[-1.25,1.25]){const f=new T.Mesh(rounded(.5,.16,.05,.9,.02),m.dark);f.position.set(x,-1.13,-.25);f.castShadow=true;grille.add(f)}}
   /* calculator display */
@@ -110,7 +110,7 @@ export function makeBody(main){
   /* fan rod */
   const rod=new T.Group();G.add(rod);const r1=new T.Mesh(new T.CylinderGeometry(.045,.045,1.4,16).rotateX(PI/2).translate(0,0,-.7),m.brass),r2=new T.Mesh(new T.CylinderGeometry(.24,.13,.2,32).rotateX(PI/2).translate(0,0,-.98),m.cream);r1.castShadow=r2.castShadow=true;rod.add(r1,r2)
   const mv=main?movement():null;if(mv)G.add(mv)
-  const cream=C('#fff0d2'),chrome=C('#e8e2d8'),teak=C('#4a2415'),red=C('#b8301b'),steelC=C('#c8ced2'),hot=C('#ff4a12'),dark=C('#2b1a14'),yes=C('#fff0d2')
+  const cream=C('#fff0d2'),chrome=C('#e8e2d8'),teak=C('#4a2415'),red=C('#b8301b'),steelC=C('#c8ced2'),hot=C('#ff3a08'),dark=C('#2b1a14'),yes=C('#fff0d2')
   let last=''
   G.toks=toks;G.eq=eq;G.mv=mv
   /* k: what it is becoming, w: how far, ang: clock angles, o: {hole,open,whirl,glow,sec} */
@@ -123,13 +123,14 @@ export function makeBody(main){
       hands.forEach((h,i)=>h.build(HAND[i],on?APP[k][i]:HAND[i],e))
       const tw=1-seg(w,0,.25);ticks.visible=dome.visible=tw>0;ticks.scale.setScalar(on?.001+tw:1);dome.scale.set(1,1,.6+.4*tw);dome.visible=tw==1&&hole<.01;m.ticks.opacity=1
       jar.visible=k=='mixer'&&w>.35;jar.scale.set(1,1,Math.max(.01,ease(seg(w,.35,.95))))
-      rod.visible=k[0]=='f'&&w>.3;rod.scale.z=Math.max(.01,seg(w,.3,.9))
+      rod.visible=k[0]=='f'&&w>.3;rod.scale.z=Math.max(.01,seg(w,.3,.9))*(o.rod||1)
       grille.visible=k=='heater'&&w>.5;grille.scale.setScalar(Math.max(.01,ease(seg(w,.5,1))));lcd.visible=k=='calc'&&w>.45;lcd.scale.set(1,Math.max(.01,ease(seg(w,.45,.9))),1);eq.visible=k=='calc'&&w>.4;eq.position.set(.81,-.53,.2);eq.scale.set(1,ease(seg(w,.4,.95))+.001,1)
       pin.visible=!(k=='heater'||k=='calc')||w<.3;pin.position.z=L&&on?lerp(.4,k=='kettle'?2.57:k=='mixer'?1.42:.44,e):.4;pin.scale.setScalar(k[0]=='f'?lerp(1,1.6,e):1)
-      faceM.color.lerpColors(cream,k=='heater'?chrome:cream,e);faceM.metalness=k=='heater'?e*.96:0;faceM.roughness=k=='heater'?lerp(.3,.3,e):.3
+      faceM.color.lerpColors(cream,k=='heater'?chrome:cream,e);faceM.metalness=k=='heater'?e*.96:0;faceM.roughness=k=='heater'?lerp(.3,.46,e):.3
       hm[2].color.lerpColors(red,k[0]=='f'?teak:k=='mixer'?steelC:red,e);for(const i of[0,1]){hm[i].color.lerpColors(teak,k=='mixer'?steelC:k=='heater'?dark:k=='calc'?yes:teak,e)}for(const x of hm){x.metalness=k=='mixer'?e:0;x.roughness=lerp(.42,k=='mixer'?.2:.42,e)}if(k=='heater')hm[2].color.lerpColors(red,dark,e)
     }
-    hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),e)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*2.6})
+    faceM.emissive.copy(hot);faceM.emissiveIntensity=(k=='heater'?o.glow||0:0)*.16
+    hands.forEach((h,i)=>{const r=PI/2-ang[i];let a=r;if(on){const r0=REST[k][i]+(k[0]=='f'||k=='mixer'?o.whirl||0:0),c=PI/2-ref[i];a=lerp(r,r0+TAU*Math.round((c-REST[k][i])/TAU),e)}h.rotation.z=a;h.position.z=(o.open||0)*(.42+i*.09);h.visible=!(k=='kettle'&&i==2&&w>.6);const g=(o.glow||0)*(k=='heater'?1:0);hm[i].emissive.copy(hot);hm[i].emissiveIntensity=g*1.9})
     if(on||!o.open)pin.position.z=pin.position.z;if(!on)pin.position.z=.4+(o.open||0)*.62
     toks.forEach((t,i)=>{const a=PI/2-(i+1)*TAU/12;let x=Math.cos(a)*1.115,y=Math.sin(a)*1.115,z=.207,s=.4,ry=0,cs=0,lat=0
       if(on){const u=ease(seg(w,i*.02,.7+i*.025));if(k=='calc'){const r=i<9?Math.floor(i/3):3,c=i<9?i%3:[1,0,2][i-9];x=lerp(x,-.81+c*.54,u);y=lerp(y,i<9?-.76+r*.46:-1.22,u);z=lerp(z,.2,u)+Math.sin(u*PI)*.9-t.press*.05;s=lerp(.4,.27,u);ry=u*TAU;cs=ease(seg(u,.5,.9));lat=u>.5}
