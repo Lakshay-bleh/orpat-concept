@@ -138,7 +138,7 @@ const place=(k,o)=>{const sc=portrait?.8:1;switch(k){case'kettle':return o.set(p
 function frame(now){requestAnimationFrame(frame);if(document.hidden)return last=now
  const over=$('footer').getBoundingClientRect().top<=0;const dt=Math.min(.05,(now-last)/1000||.016);if(over)return last=now
  // step down once if this machine cannot keep up
- if(now-last<200&&nf++>40){slow=lerp(slow,now-last,.04);if(slow>21&&dpr>.8&&nf>120){dpr*=.85;nf=60;slow=16;size()}}last=now;if(!fz)idle+=dt
+ if(now-last<200&&nf++>15){slow=lerp(slow,now-last,.04);if(slow>21&&dpr>.8&&(nf>120||slow>34&&nf>40)){dpr=Math.max(.8,dpr*(slow>34?.7:.85));nf=42;slow=16;size()}}last=now;if(!fz)idle+=dt
  s+=(st-s)*(1-Math.exp(-dt*(coarse?14:9)));if(Math.abs(st-s)<.0004)s=st;if(fz)s=st
  mouse.sx=lerp(mouse.sx,coarse?0:mouse.x,1-Math.exp(-dt*4));mouse.sy=lerp(mouse.sy,coarse?0:mouse.y,1-Math.exp(-dt*4))
  step(dt);draw();window.__stat&&__stat.n++}
